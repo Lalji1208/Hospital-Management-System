@@ -1,1 +1,0 @@
-SQL scripts for database creation, queries, procedures, triggers and transactions.
