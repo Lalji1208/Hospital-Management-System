@@ -1,0 +1,218 @@
+package dao;
+
+import database.DatabaseConnection;
+import model.Appointment;
+
+import java.sql.*;
+import java.util.ArrayList;
+
+public class AppointmentDAO {
+
+    private Connection conn;
+
+    public AppointmentDAO() {
+
+        conn = DatabaseConnection.getConnection();
+
+    }
+
+    // ADD APPOINTMENT
+
+    public boolean addAppointment(Appointment appointment) {
+
+        String sql =
+                "INSERT INTO Appointments " +
+                "(PatientID, DoctorID, AppointmentDate, Status) " +
+                "VALUES (?, ?, ?, ?)";
+
+        try {
+
+            PreparedStatement pst =
+                    conn.prepareStatement(sql);
+
+            pst.setInt(1,
+                    appointment.getPatientId());
+
+            pst.setInt(2,
+                    appointment.getDoctorId());
+
+            pst.setString(3,
+                    appointment.getAppointmentDate());
+
+            pst.setString(4,
+                    appointment.getStatus());
+
+            return pst.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    // UPDATE APPOINTMENT
+
+    public boolean updateAppointment(Appointment appointment) {
+
+        String sql =
+                "UPDATE Appointments " +
+                "SET PatientID=?, DoctorID=?, " +
+                "AppointmentDate=?, Status=? " +
+                "WHERE AppointmentID=?";
+
+        try {
+
+            PreparedStatement pst =
+                    conn.prepareStatement(sql);
+
+            pst.setInt(1,
+                    appointment.getPatientId());
+
+            pst.setInt(2,
+                    appointment.getDoctorId());
+
+            pst.setString(3,
+                    appointment.getAppointmentDate());
+
+            pst.setString(4,
+                    appointment.getStatus());
+
+            pst.setInt(5,
+                    appointment.getAppointmentId());
+
+            return pst.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    // CANCEL APPOINTMENT
+
+    public boolean cancelAppointment(int id) {
+
+        String sql =
+                "UPDATE Appointments " +
+                "SET Status='Cancelled' " +
+                "WHERE AppointmentID=?";
+
+        try {
+
+            PreparedStatement pst =
+                    conn.prepareStatement(sql);
+
+            pst.setInt(1, id);
+
+            return pst.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    // SEARCH APPOINTMENT
+
+    public Appointment searchAppointment(int id) {
+
+        String sql =
+                "SELECT * FROM Appointments " +
+                "WHERE AppointmentID=?";
+
+        try {
+
+            PreparedStatement pst =
+                    conn.prepareStatement(sql);
+
+            pst.setInt(1, id);
+
+            ResultSet rs =
+                    pst.executeQuery();
+
+            if(rs.next()) {
+
+                Appointment appointment =
+                        new Appointment();
+
+                appointment.setAppointmentId(
+                        rs.getInt("AppointmentID"));
+
+                appointment.setPatientId(
+                        rs.getInt("PatientID"));
+
+                appointment.setDoctorId(
+                        rs.getInt("DoctorID"));
+
+                appointment.setAppointmentDate(
+                        rs.getString("AppointmentDate"));
+
+                appointment.setStatus(
+                        rs.getString("Status"));
+
+                return appointment;
+            }
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+    // GET ALL APPOINTMENTS
+
+    public ArrayList<Appointment> getAllAppointments() {
+
+        ArrayList<Appointment> list =
+                new ArrayList<>();
+
+        String sql =
+                "SELECT * FROM Appointments";
+
+        try {
+
+            Statement st =
+                    conn.createStatement();
+
+            ResultSet rs =
+                    st.executeQuery(sql);
+
+            while(rs.next()) {
+
+                Appointment appointment =
+                        new Appointment();
+
+                appointment.setAppointmentId(
+                        rs.getInt("AppointmentID"));
+
+                appointment.setPatientId(
+                        rs.getInt("PatientID"));
+
+                appointment.setDoctorId(
+                        rs.getInt("DoctorID"));
+
+                appointment.setAppointmentDate(
+                        rs.getString("AppointmentDate"));
+
+                appointment.setStatus(
+                        rs.getString("Status"));
+
+                list.add(appointment);
+            }
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+}
