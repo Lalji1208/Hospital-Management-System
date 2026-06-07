@@ -20,7 +20,7 @@ public class DoctorForm extends JFrame {
 
     private JTable table;
     private DefaultTableModel model;
-    private DoctorDAO doctorDAO =
+    private DoctorDAO DoctorDAO =
             new DoctorDAO();
 
     public DoctorForm() {
@@ -154,7 +154,7 @@ public class DoctorForm extends JFrame {
                     Integer.parseInt(
                             txtDepartmentId.getText()));
 
-            if(doctorDAO.addDoctor(doctor)) {
+            if(DoctorDAO.addDoctor(doctor)) {
 
                 JOptionPane.showMessageDialog(
                         this,
@@ -199,7 +199,7 @@ public class DoctorForm extends JFrame {
                     Integer.parseInt(
                             txtDepartmentId.getText()));
 
-            if(doctorDAO.updateDoctor(doctor)) {
+            if(DoctorDAO.updateDoctor(doctor)) {
 
                 JOptionPane.showMessageDialog(
                         this,
@@ -222,7 +222,7 @@ public class DoctorForm extends JFrame {
                     Integer.parseInt(
                             txtDoctorId.getText());
 
-            if(doctorDAO.deleteDoctor(id)) {
+            if(DoctorDAO.deleteDoctor(id)) {
 
                 JOptionPane.showMessageDialog(
                         this,
@@ -245,7 +245,7 @@ public class DoctorForm extends JFrame {
                             txtDoctorId.getText());
 
             Doctor doctor =
-                    doctorDAO.searchDoctor(id);
+                    DoctorDAO.searchDoctor(id);
 
             if(doctor != null) {
 
@@ -296,7 +296,7 @@ public class DoctorForm extends JFrame {
         model.setRowCount(0);
 
         List<Doctor> doctors =
-                doctorDAO.getAllDoctors();
+                DoctorDAO.getAllDoctors();
 
         for(Doctor doctor : doctors) {
 

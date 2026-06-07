@@ -1,6 +1,10 @@
 package ui;
 
 import javax.swing.*;
+import database.DatabaseConnection;
+import java.sql.Connection;
+import java.sql.Statement;
+import java.sql.ResultSet;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -9,6 +13,8 @@ public class ReportForm extends JFrame {
 
     private JTable table;
     private DefaultTableModel model;
+    private Connection conn =
+            DatabaseConnection.getConnection();
 
     public ReportForm() {
 
@@ -82,48 +88,170 @@ public class ReportForm extends JFrame {
 
         btnPatientAppointments.addActionListener(e -> {
 
-            model.setRowCount(0);
-            model.setColumnCount(0);
+            try {
 
-            model.addColumn("Patient ID");
-            model.addColumn("Patient Name");
-            model.addColumn("Appointment Date");
+                model.setRowCount(0);
+                model.setColumnCount(0);
 
+                model.addColumn("Patient ID");
+                model.addColumn("Patient Name");
+                model.addColumn("Appointment Date");
+                model.addColumn("Status");
+
+                String sql =
+                        "SELECT p.PatientID, p.FirstName, " +
+                        "a.AppointmentDate, a.Status " +
+                        "FROM patients p " +
+                        "JOIN appointments a " +
+                        "ON p.PatientID = a.PatientID";
+
+                Statement st =
+                        conn.createStatement();
+
+                ResultSet rs =
+                        st.executeQuery(sql);
+
+                while(rs.next()) {
+
+                    model.addRow(new Object[] {
+
+                            rs.getInt("PatientID"),
+                            rs.getString("FirstName"),
+                            rs.getString("AppointmentDate"),
+                            rs.getString("Status")
+
+                    });
+                }
+
+            } catch(Exception ex) {
+
+                ex.printStackTrace();
+            }
         });
 
         btnDoctorsDepartment.addActionListener(e -> {
 
-            model.setRowCount(0);
-            model.setColumnCount(0);
+            try {
 
-            model.addColumn("Doctor ID");
-            model.addColumn("Doctor Name");
-            model.addColumn("Department");
+                model.setRowCount(0);
+                model.setColumnCount(0);
 
+                model.addColumn("Doctor ID");
+                model.addColumn("Doctor Name");
+                model.addColumn("Department");
+
+                String sql =
+                        "SELECT d.DoctorID, d.FirstName, " +
+                        "dep.DepartmentName " +
+                        "FROM doctors d " +
+                        "JOIN departments dep " +
+                        "ON d.DepartmentID = dep.DepartmentID";
+
+                Statement st =
+                        conn.createStatement();
+
+                ResultSet rs =
+                        st.executeQuery(sql);
+
+                while(rs.next()) {
+
+                    model.addRow(new Object[] {
+
+                            rs.getInt("DoctorID"),
+                            rs.getString("FirstName"),
+                            rs.getString("DepartmentName")
+
+                    });
+                }
+
+            } catch(Exception ex) {
+
+                ex.printStackTrace();
+            }
         });
 
         btnBillingDetails.addActionListener(e -> {
 
-            model.setRowCount(0);
-            model.setColumnCount(0);
+            try {
 
-            model.addColumn("Bill ID");
-            model.addColumn("Patient");
-            model.addColumn("Amount");
-            model.addColumn("Status");
+                model.setRowCount(0);
+                model.setColumnCount(0);
 
+                model.addColumn("Patient");
+                model.addColumn("Amount");
+                model.addColumn("Payment Status");
+
+                String sql =
+                        "SELECT p.FirstName, " +
+                        "b.Amount, b.PaymentStatus " +
+                        "FROM patients p " +
+                        "JOIN appointments a " +
+                        "ON p.PatientID = a.PatientID " +
+                        "JOIN bills b " +
+                        "ON a.AppointmentID = b.AppointmentID";
+
+                Statement st =
+                        conn.createStatement();
+
+                ResultSet rs =
+                        st.executeQuery(sql);
+
+                while(rs.next()) {
+
+                    model.addRow(new Object[] {
+
+                            rs.getString("FirstName"),
+                            rs.getDouble("Amount"),
+                            rs.getString("PaymentStatus")
+
+                    });
+                }
+
+            } catch(Exception ex) {
+
+                ex.printStackTrace();
+            }
         });
 
         btnDailySchedule.addActionListener(e -> {
 
-            model.setRowCount(0);
-            model.setColumnCount(0);
+            try {
 
-            model.addColumn("Appointment ID");
-            model.addColumn("Patient");
-            model.addColumn("Doctor");
-            model.addColumn("Date");
+                model.setRowCount(0);
+                model.setColumnCount(0);
 
+                model.addColumn("Appointment ID");
+                model.addColumn("Patient ID");
+                model.addColumn("Doctor ID");
+                model.addColumn("Date");
+                model.addColumn("Status");
+
+                String sql =
+                        "SELECT * FROM appointments";
+
+                Statement st =
+                        conn.createStatement();
+
+                ResultSet rs =
+                        st.executeQuery(sql);
+
+                while(rs.next()) {
+
+                    model.addRow(new Object[] {
+
+                            rs.getInt("AppointmentID"),
+                            rs.getInt("PatientID"),
+                            rs.getInt("DoctorID"),
+                            rs.getString("AppointmentDate"),
+                            rs.getString("Status")
+
+                    });
+                }
+
+            } catch(Exception ex) {
+
+                ex.printStackTrace();
+            }
         });
 
         setVisible(true);

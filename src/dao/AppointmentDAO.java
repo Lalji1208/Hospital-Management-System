@@ -21,7 +21,7 @@ public class AppointmentDAO {
     public boolean addAppointment(Appointment appointment) {
 
         String sql =
-                "INSERT INTO Appointments " +
+                "INSERT INTO appointments " +
                 "(PatientID, DoctorID, AppointmentDate, Status) " +
                 "VALUES (?, ?, ?, ?)";
 
@@ -57,7 +57,7 @@ public class AppointmentDAO {
     public boolean updateAppointment(Appointment appointment) {
 
         String sql =
-                "UPDATE Appointments " +
+                "UPDATE appointments " +
                 "SET PatientID=?, DoctorID=?, " +
                 "AppointmentDate=?, Status=? " +
                 "WHERE AppointmentID=?";
@@ -97,7 +97,7 @@ public class AppointmentDAO {
     public boolean cancelAppointment(int id) {
 
         String sql =
-                "UPDATE Appointments " +
+                "UPDATE appointments " +
                 "SET Status='Cancelled' " +
                 "WHERE AppointmentID=?";
 
@@ -123,7 +123,7 @@ public class AppointmentDAO {
     public Appointment searchAppointment(int id) {
 
         String sql =
-                "SELECT * FROM Appointments " +
+                "SELECT * FROM appointments " +
                 "WHERE AppointmentID=?";
 
         try {
@@ -175,7 +175,7 @@ public class AppointmentDAO {
                 new ArrayList<>();
 
         String sql =
-                "SELECT * FROM Appointments";
+                "SELECT * FROM appointments";
 
         try {
 

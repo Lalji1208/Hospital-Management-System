@@ -17,7 +17,7 @@ public class DoctorDAO {
     public boolean addDoctor(Doctor doctor) {
 
         String sql =
-                "INSERT INTO Doctors " +
+                "INSERT INTO doctors " +
                 "(FirstName, LastName, Specialization, Phone, Email, DepartmentID) " +
                 "VALUES (?, ?, ?, ?, ?, ?)";
 
@@ -66,7 +66,7 @@ public class DoctorDAO {
 
             ResultSet rs =
                     st.executeQuery(
-                            "SELECT * FROM Doctors");
+                            "SELECT * FROM doctors");
 
             while(rs.next()) {
 
@@ -107,7 +107,7 @@ public class DoctorDAO {
     public boolean updateDoctor(Doctor doctor) {
 
         String sql =
-                "UPDATE Doctors SET " +
+                "UPDATE doctors SET " +
                 "FirstName=?, LastName=?, " +
                 "Specialization=?, Phone=?, Email=?, DepartmentID=? " +
                 "WHERE DoctorID=?";
@@ -137,7 +137,7 @@ public class DoctorDAO {
     public boolean deleteDoctor(int id) {
 
         String sql =
-                "DELETE FROM Doctors WHERE DoctorID=?";
+                "DELETE FROM doctors WHERE DoctorID=?";
 
         try {
 
@@ -158,7 +158,7 @@ public class DoctorDAO {
     public Doctor searchDoctor(int id) {
 
         String sql =
-                "SELECT * FROM Doctors WHERE DoctorID=?";
+                "SELECT * FROM doctors WHERE DoctorID=?";
 
         try {
 

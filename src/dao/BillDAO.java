@@ -18,40 +18,39 @@ public class BillDAO {
 
     // GENERATE BILL
 
-    public boolean generateBill(Bill bill) {
+    public boolean addBill(Bill bill) {
 
-        String sql =
-                "INSERT INTO Bills " +
-                "(AppointmentID, Amount, " +
-                "PaymentStatus, BillDate) " +
-                "VALUES (?, ?, ?, ?)";
+    String sql =
+            "INSERT INTO bills " +
+            "(AppointmentID, Amount, PaymentStatus, BillDate) " +
+            "VALUES (?, ?, ?, ?)";
 
-        try {
+    try {
 
-            PreparedStatement pst =
-                    conn.prepareStatement(sql);
+        PreparedStatement pst =
+                conn.prepareStatement(sql);
 
-            pst.setInt(1,
-                    bill.getAppointmentId());
+        pst.setInt(1,
+                bill.getAppointmentId());
 
-            pst.setDouble(2,
-                    bill.getAmount());
+        pst.setDouble(2,
+                bill.getAmount());
 
-            pst.setString(3,
-                    bill.getPaymentStatus());
+        pst.setString(3,
+                bill.getPaymentStatus());
 
-            pst.setString(4,
-                    bill.getBillDate());
+        pst.setString(4,
+                bill.getBillDate());
 
-            return pst.executeUpdate() > 0;
+        return pst.executeUpdate() > 0;
 
-        } catch (SQLException e) {
+    } catch (SQLException e) {
 
-            e.printStackTrace();
-        }
-
-        return false;
+        e.printStackTrace();
     }
+
+    return false;
+}
 
     // UPDATE PAYMENT STATUS
 
@@ -60,7 +59,7 @@ public class BillDAO {
             String status) {
 
         String sql =
-                "UPDATE Bills " +
+                "UPDATE bills " +
                 "SET PaymentStatus=? " +
                 "WHERE BillID=?";
 
@@ -88,7 +87,7 @@ public class BillDAO {
     public Bill searchBill(int billId) {
 
         String sql =
-                "SELECT * FROM Bills " +
+                "SELECT * FROM bills " +
                 "WHERE BillID=?";
 
         try {
@@ -139,7 +138,7 @@ public class BillDAO {
                 new ArrayList<>();
 
         String sql =
-                "SELECT * FROM Bills";
+                "SELECT * FROM bills";
 
         try {
 

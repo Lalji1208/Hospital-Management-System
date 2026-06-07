@@ -17,7 +17,7 @@ public class PatientDAO {
     public boolean addPatient(Patient patient) {
 
         String sql =
-                "INSERT INTO Patients " +
+                "INSERT INTO patients " +
                 "(FirstName, LastName, Gender, DateOfBirth, Phone, Email, Address) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
@@ -46,7 +46,7 @@ public class PatientDAO {
     public boolean deletePatient(int id) {
 
         String sql =
-                "DELETE FROM Patients WHERE PatientID=?";
+                "DELETE FROM patients WHERE PatientID=?";
 
         try {
 
@@ -66,7 +66,7 @@ public class PatientDAO {
     public boolean updatePatient(Patient patient) {
 
         String sql =
-                "UPDATE Patients SET " +
+                "UPDATE patients SET " +
                 "FirstName=?, LastName=?, Gender=?, " +
                 "DateOfBirth=?, Phone=?, Email=?, Address=? " +
                 "WHERE PatientID=?";
@@ -97,7 +97,7 @@ public class PatientDAO {
     public Patient searchPatient(int id) {
 
         String sql =
-                "SELECT * FROM Patients WHERE PatientID=?";
+                "SELECT * FROM patients WHERE PatientID=?";
 
         try {
 
@@ -161,7 +161,7 @@ public class PatientDAO {
 
             ResultSet rs =
                     st.executeQuery(
-                            "SELECT * FROM Patients");
+                            "SELECT * FROM patients");
 
             while(rs.next()) {
 

@@ -1,6 +1,8 @@
 package ui;
 
 import javax.swing.*;
+import dao.AppointmentDAO;
+import model.Appointment;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -16,7 +18,8 @@ public class AppointmentForm extends JFrame {
 
     private JTable table;
     private DefaultTableModel model;
-
+    private AppointmentDAO appointmentDAO =
+            new AppointmentDAO();
     public AppointmentForm() {
 
         setTitle("Appointment Management");
@@ -140,21 +143,197 @@ public class AppointmentForm extends JFrame {
 
         // EVENTS
 
-        btnBook.addActionListener(e ->
-                JOptionPane.showMessageDialog(this,
-                        "Book Appointment"));
+        btnBook.addActionListener(e -> {
 
-        btnUpdate.addActionListener(e ->
-                JOptionPane.showMessageDialog(this,
-                        "Update Appointment"));
+            try {
 
-        btnCancel.addActionListener(e ->
-                JOptionPane.showMessageDialog(this,
-                        "Cancel Appointment"));
+                Appointment appointment =
+                        new Appointment();
 
-        btnSearch.addActionListener(e ->
-                JOptionPane.showMessageDialog(this,
-                        "Search Appointment"));
+                int patientId =
+                        Integer.parseInt(
+                                cmbPatient
+                                .getSelectedItem()
+                                .toString()
+                                .split(" - ")[0]);
+
+                int doctorId =
+                        Integer.parseInt(
+                                cmbDoctor
+                                .getSelectedItem()
+                                .toString()
+                                .split(" - ")[0]);
+
+                appointment.setPatientId(patientId);
+
+                appointment.setDoctorId(doctorId);
+
+                appointment.setAppointmentDate(
+                        txtAppointmentDate.getText());
+
+                appointment.setStatus(
+                        cmbStatus.getSelectedItem()
+                                .toString());
+
+                boolean success =
+                        appointmentDAO
+                        .addAppointment(appointment);
+
+                if(success) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Appointment Saved");
+
+                } else {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Save Failed");
+                }
+
+            } catch(Exception ex) {
+
+                ex.printStackTrace();
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        ex.getMessage());
+            }
+        });
+
+        btnUpdate.addActionListener(e -> {
+
+            try {
+
+                Appointment appointment =
+                        new Appointment();
+
+                appointment.setAppointmentId(
+                        Integer.parseInt(
+                                txtAppointmentId.getText()));
+
+                int patientId =
+                        Integer.parseInt(
+                                cmbPatient.getSelectedItem()
+                                        .toString()
+                                        .split(" - ")[0]);
+
+                int doctorId =
+                        Integer.parseInt(
+                                cmbDoctor.getSelectedItem()
+                                        .toString()
+                                        .split(" - ")[0]);
+
+                appointment.setPatientId(patientId);
+
+                appointment.setDoctorId(doctorId);
+
+                appointment.setAppointmentDate(
+                        txtAppointmentDate.getText());
+
+                appointment.setStatus(
+                        cmbStatus.getSelectedItem()
+                                .toString());
+
+                boolean success =
+                        appointmentDAO
+                        .updateAppointment(
+                                appointment);
+
+                if(success) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Appointment Updated");
+
+                    loadAppointments();
+
+                } else {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Update Failed");
+                }
+
+            } catch(Exception ex) {
+
+                ex.printStackTrace();
+            }
+        });
+
+        btnCancel.addActionListener(e -> {
+
+            try {
+
+                int id =
+                        Integer.parseInt(
+                                txtAppointmentId.getText());
+
+                boolean success =
+                        appointmentDAO
+                        .cancelAppointment(id);
+
+                if(success) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Appointment Cancelled");
+
+                    loadAppointments();
+
+                } else {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Cancel Failed");
+                }
+
+            } catch(Exception ex) {
+
+                ex.printStackTrace();
+            }
+        });
+
+        btnSearch.addActionListener(e -> {
+
+            try {
+
+                int id =
+                        Integer.parseInt(
+                                txtAppointmentId.getText());
+
+                Appointment appointment =
+                        appointmentDAO
+                        .searchAppointment(id);
+
+                if(appointment != null) {
+
+                    txtAppointmentDate.setText(
+                            appointment
+                            .getAppointmentDate());
+
+                    cmbStatus.setSelectedItem(
+                            appointment
+                            .getStatus());
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Appointment Found");
+
+                } else {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Appointment Not Found");
+                }
+
+            } catch(Exception ex) {
+
+                ex.printStackTrace();
+            }
+            
+        });
 
         btnClear.addActionListener(e -> {
 
@@ -166,7 +345,30 @@ public class AppointmentForm extends JFrame {
             cmbStatus.setSelectedIndex(0);
 
         });
-
+        loadAppointments();
         setVisible(true);
+    }
+    private void loadAppointments() {
+
+        model.setRowCount(0);
+
+        for(Appointment appointment :
+                appointmentDAO
+                .getAllAppointments()) {
+
+            model.addRow(new Object[] {
+
+                    appointment.getAppointmentId(),
+
+                    appointment.getPatientId(),
+
+                    appointment.getDoctorId(),
+
+                    appointment.getAppointmentDate(),
+
+                    appointment.getStatus()
+
+            });
+        }
     }
 }

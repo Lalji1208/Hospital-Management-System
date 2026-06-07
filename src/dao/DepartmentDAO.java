@@ -15,11 +15,12 @@ public class DepartmentDAO {
         conn = DatabaseConnection.getConnection();
     }
 
-    public boolean addDepartment(
-            Department department) {
+    // ADD DEPARTMENT
+
+    public boolean addDepartment(Department department) {
 
         String sql =
-                "INSERT INTO Departments " +
+                "INSERT INTO departments " +
                 "(DepartmentName, Location) " +
                 "VALUES (?, ?)";
 
@@ -43,11 +44,14 @@ public class DepartmentDAO {
 
         return false;
     }
+
+    // UPDATE DEPARTMENT
+
     public boolean updateDepartment(
             Department department) {
 
         String sql =
-                "UPDATE Departments SET " +
+                "UPDATE departments SET " +
                 "DepartmentName=?, Location=? " +
                 "WHERE DepartmentID=?";
 
@@ -74,10 +78,13 @@ public class DepartmentDAO {
 
         return false;
     }
+
+    // DELETE DEPARTMENT
+
     public boolean deleteDepartment(int id) {
 
         String sql =
-                "DELETE FROM Departments " +
+                "DELETE FROM departments " +
                 "WHERE DepartmentID=?";
 
         try {
@@ -96,10 +103,13 @@ public class DepartmentDAO {
 
         return false;
     }
+
+    // SEARCH DEPARTMENT
+
     public Department searchDepartment(int id) {
 
         String sql =
-                "SELECT * FROM Departments " +
+                "SELECT * FROM departments " +
                 "WHERE DepartmentID=?";
 
         try {
@@ -114,19 +124,19 @@ public class DepartmentDAO {
 
             if(rs.next()) {
 
-                Department d =
+                Department department =
                         new Department();
 
-                d.setDepartmentId(
+                department.setDepartmentId(
                         rs.getInt("DepartmentID"));
 
-                d.setDepartmentName(
+                department.setDepartmentName(
                         rs.getString("DepartmentName"));
 
-                d.setLocation(
+                department.setLocation(
                         rs.getString("Location"));
 
-                return d;
+                return department;
             }
 
         } catch (SQLException e) {
@@ -136,7 +146,8 @@ public class DepartmentDAO {
 
         return null;
     }
-    
+
+    // GET ALL DEPARTMENTS
 
     public ArrayList<Department>
     getAllDepartments() {
@@ -144,30 +155,32 @@ public class DepartmentDAO {
         ArrayList<Department> list =
                 new ArrayList<>();
 
+        String sql =
+                "SELECT * FROM departments";
+
         try {
 
             Statement st =
                     conn.createStatement();
 
             ResultSet rs =
-                    st.executeQuery(
-                            "SELECT * FROM Departments");
+                    st.executeQuery(sql);
 
             while(rs.next()) {
 
-                Department d =
+                Department department =
                         new Department();
 
-                d.setDepartmentId(
+                department.setDepartmentId(
                         rs.getInt("DepartmentID"));
 
-                d.setDepartmentName(
+                department.setDepartmentName(
                         rs.getString("DepartmentName"));
 
-                d.setLocation(
+                department.setLocation(
                         rs.getString("Location"));
 
-                list.add(d);
+                list.add(department);
             }
 
         } catch (SQLException e) {
