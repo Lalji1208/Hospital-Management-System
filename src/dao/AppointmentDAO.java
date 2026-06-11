@@ -17,32 +17,29 @@ public class AppointmentDAO {
     }
 
     // ADD APPOINTMENT
-
     public boolean addAppointment(Appointment appointment) {
-
-        String sql =
-                "INSERT INTO appointments " +
-                "(PatientID, DoctorID, AppointmentDate, Status) " +
-                "VALUES (?, ?, ?, ?)";
 
         try {
 
-            PreparedStatement pst =
-                    conn.prepareStatement(sql);
+            CallableStatement cs =
+                    conn.prepareCall(
+                    "{CALL BookAppointment(?,?,?)}");
 
-            pst.setInt(1,
+            cs.setInt(
+                    1,
                     appointment.getPatientId());
 
-            pst.setInt(2,
+            cs.setInt(
+                    2,
                     appointment.getDoctorId());
 
-            pst.setString(3,
+            cs.setString(
+                    3,
                     appointment.getAppointmentDate());
 
-            pst.setString(4,
-                    appointment.getStatus());
+            cs.execute();
 
-            return pst.executeUpdate() > 0;
+            return true;
 
         } catch (SQLException e) {
 
@@ -51,6 +48,8 @@ public class AppointmentDAO {
 
         return false;
     }
+
+
 
     // UPDATE APPOINTMENT
 
