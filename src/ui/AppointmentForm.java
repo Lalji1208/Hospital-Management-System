@@ -345,8 +345,6 @@ public class AppointmentForm extends JFrame {
                     return;
                 }
                 
-               
-                
                 
                 boolean success =
                         appointmentDAO

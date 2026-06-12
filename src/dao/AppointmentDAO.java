@@ -37,7 +37,13 @@ public class AppointmentDAO {
                     3,
                     appointment.getAppointmentDate());
 
+            System.out.println(
+                    "Calling Stored Procedure: BookAppointment");
+
             cs.execute();
+
+            System.out.println(
+                    "BookAppointment Stored Procedure Executed Successfully");
 
             return true;
 
@@ -48,6 +54,12 @@ public class AppointmentDAO {
         	            e.getMessage(),
         	            "Database Error",
         	            javax.swing.JOptionPane.ERROR_MESSAGE);
+        	 
+        	 System.out.println(
+        		        "Stored Procedure Execution Failed");
+
+        		System.out.println(
+        		        e.getMessage());
         }
 
         return false;
