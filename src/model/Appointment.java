@@ -7,7 +7,9 @@ public class Appointment {
     private int doctorId;
     private String appointmentDate;
     private String status;
-
+    private String patientName;
+    private String doctorName;
+    
     public Appointment() {
     }
 
@@ -63,4 +65,20 @@ public class Appointment {
     public void setStatus(String status) {
         this.status = status;
     }
+
+	public String getDoctorName() {
+		return doctorName;
+	}
+
+	public void setDoctorName(String doctorName) {
+		this.doctorName = doctorName;
+	}
+
+	public String getPatientName() {
+		return patientName;
+	}
+
+	public void setPatientName(String patientName) {
+		this.patientName = patientName;
+	}
 }

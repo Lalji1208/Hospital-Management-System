@@ -17,40 +17,55 @@ public class AppointmentDAO {
     }
 
     // ADD APPOINTMENT
-
     public boolean addAppointment(Appointment appointment) {
-
-        String sql =
-                "INSERT INTO appointments " +
-                "(PatientID, DoctorID, AppointmentDate, Status) " +
-                "VALUES (?, ?, ?, ?)";
 
         try {
 
-            PreparedStatement pst =
-                    conn.prepareStatement(sql);
+            CallableStatement cs =
+                    conn.prepareCall(
+                    "{CALL BookAppointment(?,?,?)}");
 
-            pst.setInt(1,
+            cs.setInt(
+                    1,
                     appointment.getPatientId());
 
-            pst.setInt(2,
+            cs.setInt(
+                    2,
                     appointment.getDoctorId());
 
-            pst.setString(3,
+            cs.setString(
+                    3,
                     appointment.getAppointmentDate());
 
-            pst.setString(4,
-                    appointment.getStatus());
+            System.out.println(
+                    "Calling Stored Procedure: BookAppointment");
 
-            return pst.executeUpdate() > 0;
+            cs.execute();
+
+            System.out.println(
+                    "BookAppointment Stored Procedure Executed Successfully");
+
+            return true;
 
         } catch (SQLException e) {
 
-            e.printStackTrace();
+        	 javax.swing.JOptionPane.showMessageDialog(
+        	            null,
+        	            e.getMessage(),
+        	            "Database Error",
+        	            javax.swing.JOptionPane.ERROR_MESSAGE);
+        	 
+        	 System.out.println(
+        		        "Stored Procedure Execution Failed");
+
+        		System.out.println(
+        		        e.getMessage());
         }
 
         return false;
     }
+
+
 
     // UPDATE APPOINTMENT
 
@@ -175,8 +190,18 @@ public class AppointmentDAO {
                 new ArrayList<>();
 
         String sql =
-                "SELECT * FROM appointments";
-
+                "SELECT " +
+                "a.AppointmentID, " +
+                "a.PatientID, " +
+                "a.DoctorID, " +
+                "CONCAT(p.FirstName,' ',p.LastName) AS PatientName, " +
+                "CONCAT(d.FirstName,' ',d.LastName) AS DoctorName, " +
+                "a.AppointmentDate, " +
+                "a.Status " +
+                "FROM Appointments a " +
+                "JOIN Patients p ON a.PatientID = p.PatientID " +
+                "JOIN Doctors d ON a.DoctorID = d.DoctorID " +
+                "ORDER BY a.AppointmentID DESC";
         try {
 
             Statement st =
@@ -204,6 +229,12 @@ public class AppointmentDAO {
 
                 appointment.setStatus(
                         rs.getString("Status"));
+                
+                appointment.setPatientName(
+                        rs.getString("PatientName"));
+
+                appointment.setDoctorName(
+                        rs.getString("DoctorName"));
 
                 list.add(appointment);
             }

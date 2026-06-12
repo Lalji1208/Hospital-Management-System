@@ -6,7 +6,7 @@ import java.sql.DriverManager;
 public class DatabaseConnection {
 
     private static final String URL =
-            "jdbc:mysql://localhost:3306/hospital_db";
+            "jdbc:mysql://localhost:3306/HospitalManagementDB";
 
     private static final String USER = "root";
 
@@ -17,7 +17,7 @@ public class DatabaseConnection {
         Connection conn = null;
 
         try {
-
+        	Class.forName("com.mysql.cj.jdbc.Driver");
             conn = DriverManager.getConnection(
                     URL,
                     USER,
