@@ -12,29 +12,37 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.Date;
-import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+import com.github.lgooddatepicker.components.DateTimePicker;
 
 public class AppointmentForm extends JFrame {
 	
 	
 
-    private JTextField txtAppointmentId;
-    private JSpinner appointmentDateSpinner;
-
+   // private JTextField txtAppointmentId;
+	
+    private DateTimePicker appointmentDateTimePicker;
+    
     private JComboBox<String> cmbPatient;
     private JComboBox<String> cmbDoctor;
     private JComboBox<String> cmbStatus;
+    private JTextField txtSearchAppointmentId;
     
     private PatientDAO patientDAO = new PatientDAO();
     private DoctorDAO doctorDAO = new DoctorDAO();
 
     private JTable table;
     private DefaultTableModel model;
+    
+    private JButton btnUpdate;
+    private JButton btnCancel;
+    
     private AppointmentDAO appointmentDAO =
             new AppointmentDAO();
    
-    
+    private int selectedAppointmentId = -1;
     public AppointmentForm() {
 
         setTitle("Appointment Management");
@@ -72,26 +80,21 @@ public class AppointmentForm extends JFrame {
 
         formPanel.setBackground(bgColor);
 
-        txtAppointmentId = new JTextField();
-        txtAppointmentId.setEditable(false);
 
-        SpinnerDateModel dateModel =
-                new SpinnerDateModel();
+        appointmentDateTimePicker =
+                new DateTimePicker();
+        
+        appointmentDateTimePicker
+        .setDateTimeStrict(
+                LocalDateTime.now());
 
-        appointmentDateSpinner =
-                new JSpinner(dateModel);
-
-        JSpinner.DateEditor editor =
-                new JSpinner.DateEditor(
-                        appointmentDateSpinner,
-                        "yyyy-MM-dd HH:mm:ss");
-
-        appointmentDateSpinner.setEditor(editor);
 
         cmbPatient = new JComboBox<>();
         cmbDoctor = new JComboBox<>();
         cmbStatus = new JComboBox<>();
         cmbStatus.setEnabled(false);
+        txtSearchAppointmentId =
+                new JTextField(10);
 
         // Dummy Data
 
@@ -100,8 +103,7 @@ public class AppointmentForm extends JFrame {
         cmbStatus.addItem("Completed");
         cmbStatus.addItem("Cancelled");
 
-        formPanel.add(new JLabel("Appointment ID"));
-        formPanel.add(txtAppointmentId);
+       
 
         formPanel.add(new JLabel("Patient"));
         formPanel.add(cmbPatient);
@@ -109,8 +111,8 @@ public class AppointmentForm extends JFrame {
         formPanel.add(new JLabel("Doctor"));
         formPanel.add(cmbDoctor);
 
-        formPanel.add(new JLabel("Appointment Date"));
-        formPanel.add(appointmentDateSpinner);
+        formPanel.add(new JLabel("Appointment Date & Time"));
+        formPanel.add(appointmentDateTimePicker);
 
 
         // BUTTON PANEL
@@ -118,20 +120,44 @@ public class AppointmentForm extends JFrame {
         JPanel buttonPanel = new JPanel();
 
         JButton btnBook = new JButton("Book Appointment");
-        JButton btnUpdate = new JButton("Update");
-        JButton btnCancel = new JButton("Cancel");
+        btnUpdate = new JButton("Update");
+        btnCancel = new JButton("Cancel");
         JButton btnSearch = new JButton("Search");
         JButton btnClear = new JButton("Clear");
+        
+        btnUpdate.setEnabled(false);
+        btnCancel.setEnabled(false);
 
         buttonPanel.add(btnBook);
         buttonPanel.add(btnUpdate);
         buttonPanel.add(btnCancel);
-        buttonPanel.add(btnSearch);
         buttonPanel.add(btnClear);
+        
+        JPanel searchPanel = new JPanel();
+
+        searchPanel.add(
+                new JLabel(
+                        "Search Appointment ID"));
+
+        searchPanel.add(
+                txtSearchAppointmentId);
+
+        searchPanel.add(
+                btnSearch);
 
         // TABLE
 
-        model = new DefaultTableModel();
+        model =
+                new DefaultTableModel(){
+
+            @Override
+            public boolean isCellEditable(
+                    int row,
+                    int column){
+
+                return false;
+            }
+        };
 
         model.addColumn("Appointment ID");
         model.addColumn("Patient");
@@ -147,59 +173,73 @@ public class AppointmentForm extends JFrame {
             int row = table.getSelectedRow();
 
             if(row >= 0){
-
-                txtAppointmentId.setText(
-                        model.getValueAt(row,0)
-                                .toString());
+            	
+            	
+            	
+            	btnUpdate.setEnabled(true);
+            	btnCancel.setEnabled(true);
+            	
+            	selectedAppointmentId =
+            	        Integer.parseInt(
+            	                model.getValueAt(row,0)
+            	                        .toString());
+            	
+            	txtSearchAppointmentId.setText(
+            	        String.valueOf(selectedAppointmentId));
+            	
                 try {
 
-                    SimpleDateFormat sdf =
-                            new SimpleDateFormat(
-                                    "yyyy-MM-dd HH:mm:ss");
+                    appointmentDateTimePicker
+                            .setDateTimeStrict(
 
-                    appointmentDateSpinner.setValue(
-                            sdf.parse(
+                            LocalDateTime.parse(
+
                                     model.getValueAt(row,3)
-                                            .toString()));
+                                            .toString()
+                                            .replace(" ", "T")
+                            )
+                    );
 
                 } catch(Exception ex) {
 
                     ex.printStackTrace();
-                }
+                } 
 
                 cmbStatus.setSelectedItem(
                         model.getValueAt(row,4)
                                 .toString());
 
-                int patientId =
+                int appointmentId =
                         Integer.parseInt(
-                                model.getValueAt(row,1)
+                                model.getValueAt(row,0)
                                         .toString());
 
-                int doctorId =
-                        Integer.parseInt(
-                                model.getValueAt(row,2)
-                                        .toString());
+                Appointment appointment =
+                        appointmentDAO.searchAppointment(
+                                appointmentId);
 
-                for(int i=0;i<cmbPatient.getItemCount();i++){
+                if(appointment != null){
 
-                    if(cmbPatient.getItemAt(i)
-                            .startsWith(
-                            patientId + " -")){
+                    for(int i=0;i<cmbPatient.getItemCount();i++){
 
-                        cmbPatient.setSelectedIndex(i);
-                        break;
+                        if(cmbPatient.getItemAt(i)
+                                .startsWith(
+                                appointment.getPatientId() + " -")){
+
+                            cmbPatient.setSelectedIndex(i);
+                            break;
+                        }
                     }
-                }
 
-                for(int i=0;i<cmbDoctor.getItemCount();i++){
+                    for(int i=0;i<cmbDoctor.getItemCount();i++){
 
-                    if(cmbDoctor.getItemAt(i)
-                            .startsWith(
-                            doctorId + " -")){
+                        if(cmbDoctor.getItemAt(i)
+                                .startsWith(
+                                appointment.getDoctorId() + " -")){
 
-                        cmbDoctor.setSelectedIndex(i);
-                        break;
+                            cmbDoctor.setSelectedIndex(i);
+                            break;
+                        }
                     }
                 }
             }
@@ -215,7 +255,20 @@ public class AppointmentForm extends JFrame {
         topPanel.add(formPanel,
                 BorderLayout.CENTER);
 
-        topPanel.add(buttonPanel,
+        JPanel controlPanel =
+                new JPanel(
+                        new BorderLayout());
+
+        controlPanel.add(
+                buttonPanel,
+                BorderLayout.NORTH);
+
+        controlPanel.add(
+                searchPanel,
+                BorderLayout.SOUTH);
+
+        topPanel.add(
+                controlPanel,
                 BorderLayout.SOUTH);
 
         mainPanel.add(topPanel,
@@ -253,18 +306,36 @@ public class AppointmentForm extends JFrame {
 
                 appointment.setDoctorId(doctorId);
 
-                SimpleDateFormat sdf =
-                        new SimpleDateFormat(
-                                "yyyy-MM-dd HH:mm:ss");
+                if(appointmentDateTimePicker
+                        .getDateTimeStrict() == null){
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Please select appointment date and time");
+
+                    return;
+                }
 
                 appointment.setAppointmentDate(
-                        sdf.format(
-                                (Date) appointmentDateSpinner.getValue()));
 
-                appointment.setStatus(
-                        cmbStatus.getSelectedItem()
-                                .toString());
-                
+                        appointmentDateTimePicker
+                                .getDateTimeStrict()
+                                .format(
+                                        DateTimeFormatter
+                                        .ofPattern(
+                                        "yyyy-MM-dd HH:mm:ss"))
+                );
+                if(appointmentDateTimePicker
+                        .getDateTimeStrict()
+                        .isBefore(
+                                java.time.LocalDateTime.now())) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Appointment date cannot be in the past");
+
+                    return;
+                }
                 boolean success =
                         appointmentDAO
                         .addAppointment(appointment);
@@ -304,7 +375,7 @@ public class AppointmentForm extends JFrame {
                 Appointment appointment =
                         new Appointment();
                 
-                if(txtAppointmentId.getText().trim().isEmpty()){
+                if(selectedAppointmentId == -1){
 
                     JOptionPane.showMessageDialog(
                             this,
@@ -314,9 +385,8 @@ public class AppointmentForm extends JFrame {
                 }
 
                 appointment.setAppointmentId(
-                        Integer.parseInt(
-                                txtAppointmentId.getText()));
-
+                        selectedAppointmentId);
+                
                 int patientId =
                         Integer.parseInt(
                                 cmbPatient.getSelectedItem()
@@ -333,14 +403,26 @@ public class AppointmentForm extends JFrame {
 
                 appointment.setDoctorId(doctorId);
 
-                SimpleDateFormat sdf =
-                        new SimpleDateFormat(
-                                "yyyy-MM-dd HH:mm:ss");
+                if(appointmentDateTimePicker
+                        .getDateTimeStrict() == null){
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Please select appointment date and time");
+
+                    return;
+                }
 
                 appointment.setAppointmentDate(
-                        sdf.format(
-                                (Date) appointmentDateSpinner.getValue()));
 
+                        appointmentDateTimePicker
+                                .getDateTimeStrict()
+                                .format(
+                                        DateTimeFormatter
+                                        .ofPattern(
+                                        "yyyy-MM-dd HH:mm:ss"))
+                );
+                
                 appointment.setStatus(
                         cmbStatus.getSelectedItem()
                                 .toString());
@@ -376,7 +458,7 @@ public class AppointmentForm extends JFrame {
 
             try {
 
-            	if(txtAppointmentId.getText().trim().isEmpty()){
+            	if(selectedAppointmentId == -1){
 
             	    JOptionPane.showMessageDialog(
             	            this,
@@ -385,10 +467,19 @@ public class AppointmentForm extends JFrame {
             	    return;
             	}
 
-            	int id =
-            	        Integer.parseInt(
-            	                txtAppointmentId.getText());
+            	int id = selectedAppointmentId;
+            	
+            	int option =
+            	        JOptionPane.showConfirmDialog(
+            	                this,
+            	                "Are you sure you want to cancel this appointment?",
+            	                "Confirm Cancellation",
+            	                JOptionPane.YES_NO_OPTION);
 
+            	if(option != JOptionPane.YES_OPTION){
+            	    return;
+            	}
+            	
                 boolean success =
                         appointmentDAO
                         .cancelAppointment(id);
@@ -418,7 +509,10 @@ public class AppointmentForm extends JFrame {
 
             try {
 
-            	if(txtAppointmentId.getText().trim().isEmpty()){
+            	if(txtSearchAppointmentId
+            	        .getText()
+            	        .trim()
+            	        .isEmpty()){
 
             	    JOptionPane.showMessageDialog(
             	            this,
@@ -426,9 +520,11 @@ public class AppointmentForm extends JFrame {
 
             	    return;
             	}
+            	
             	int id =
             	        Integer.parseInt(
-            	                txtAppointmentId.getText());
+            	        		txtSearchAppointmentId.getText());
+            	
 
                 Appointment appointment =
                         appointmentDAO
@@ -460,13 +556,16 @@ public class AppointmentForm extends JFrame {
 
                     try {
 
-                        SimpleDateFormat sdf =
-                                new SimpleDateFormat(
-                                        "yyyy-MM-dd HH:mm:ss");
+                    	appointmentDateTimePicker
+                        .setDateTimeStrict(
 
-                        appointmentDateSpinner.setValue(
-                                sdf.parse(
-                                        appointment.getAppointmentDate()));
+                        LocalDateTime.parse(
+
+                                appointment
+                                .getAppointmentDate()
+                                .replace(" ", "T")
+                        )
+                );
 
                     } catch(Exception ex) {
 
@@ -475,10 +574,44 @@ public class AppointmentForm extends JFrame {
 
                     cmbStatus.setSelectedItem(
                             appointment.getStatus());
+                    
+                    selectedAppointmentId =
+                            appointment.getAppointmentId();
+                    
+                    btnUpdate.setEnabled(true);
+                    btnCancel.setEnabled(true);
+                    
+                    //below code jump to found search record
+                    
+                    for(int row = 0; row < table.getRowCount(); row++){
+
+                        int tableAppointmentId =
+                                Integer.parseInt(
+                                        table.getValueAt(row, 0)
+                                             .toString());
+
+                        if(tableAppointmentId ==
+                                appointment.getAppointmentId()){
+
+                            table.setRowSelectionInterval(
+                                    row,
+                                    row);
+
+                            table.scrollRectToVisible(
+                                    table.getCellRect(
+                                            row,
+                                            0,
+                                            true));
+
+                            break;
+                        }
+                    }
 
                     JOptionPane.showMessageDialog(
                             this,
-                            "Appointment Found");
+                            "Appointment "
+                            + appointment.getAppointmentId()
+                            + " found and highlighted in the table.");
 
                 } else {
 
@@ -510,10 +643,17 @@ public class AppointmentForm extends JFrame {
     
     private void clearFields(){
 
-        txtAppointmentId.setText("");
+    	selectedAppointmentId = -1;
+    	
+    	txtSearchAppointmentId.setText("");
+    	
+    	table.clearSelection();
+    	btnUpdate.setEnabled(false);
+    	btnCancel.setEnabled(false);
 
-        appointmentDateSpinner.setValue(
-                new Date());
+        appointmentDateTimePicker
+        .setDateTimeStrict(
+                LocalDateTime.now());
 
         if(cmbPatient.getItemCount()>0)
             cmbPatient.setSelectedIndex(0);
@@ -536,9 +676,9 @@ public class AppointmentForm extends JFrame {
 
                     appointment.getAppointmentId(),
 
-                    appointment.getPatientId(),
-
-                    appointment.getDoctorId(),
+                    appointment.getPatientName(),
+                    
+                    appointment.getDoctorName(),
 
                     appointment.getAppointmentDate(),
 

@@ -43,7 +43,11 @@ public class AppointmentDAO {
 
         } catch (SQLException e) {
 
-            e.printStackTrace();
+        	 javax.swing.JOptionPane.showMessageDialog(
+        	            null,
+        	            e.getMessage(),
+        	            "Database Error",
+        	            javax.swing.JOptionPane.ERROR_MESSAGE);
         }
 
         return false;
@@ -174,8 +178,17 @@ public class AppointmentDAO {
                 new ArrayList<>();
 
         String sql =
-                "SELECT * FROM appointments";
-
+                "SELECT " +
+                "a.AppointmentID, " +
+                "a.PatientID, " +
+                "a.DoctorID, " +
+                "CONCAT(p.FirstName,' ',p.LastName) AS PatientName, " +
+                "CONCAT(d.FirstName,' ',d.LastName) AS DoctorName, " +
+                "a.AppointmentDate, " +
+                "a.Status " +
+                "FROM Appointments a " +
+                "JOIN Patients p ON a.PatientID = p.PatientID " +
+                "JOIN Doctors d ON a.DoctorID = d.DoctorID";
         try {
 
             Statement st =
@@ -203,6 +216,12 @@ public class AppointmentDAO {
 
                 appointment.setStatus(
                         rs.getString("Status"));
+                
+                appointment.setPatientName(
+                        rs.getString("PatientName"));
+
+                appointment.setDoctorName(
+                        rs.getString("DoctorName"));
 
                 list.add(appointment);
             }
