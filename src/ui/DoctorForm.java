@@ -16,8 +16,10 @@ public class DoctorForm extends JFrame {
     private JTextField txtSpecialization;
     private JTextField txtPhone;
     private JTextField txtEmail;
-    private JTextField txtDepartmentId;
+    private JComboBox<String> cmbDepartment;
+    private JTextField txtSearchDoctorId;
 
+    
     private JTable table;
     private DefaultTableModel model;
     private DoctorDAO DoctorDAO =
@@ -56,12 +58,20 @@ public class DoctorForm extends JFrame {
         formPanel.setBackground(bgColor);
 
         txtDoctorId = new JTextField();
+        txtDoctorId.setEditable(false);
         txtFirstName = new JTextField();
+        txtSearchDoctorId = new JTextField(10);
         txtLastName = new JTextField();
         txtSpecialization = new JTextField();
         txtPhone = new JTextField();
         txtEmail = new JTextField();
-        txtDepartmentId = new JTextField();
+        cmbDepartment = new JComboBox<>();
+
+        cmbDepartment.addItem("1 - Cardiology");
+        cmbDepartment.addItem("2 - Neurology");
+        cmbDepartment.addItem("3 - Orthopedics");
+        cmbDepartment.addItem("4 - Pediatrics");
+        cmbDepartment.addItem("5 - General Medicine");
 
         formPanel.add(new JLabel("Doctor ID"));
         formPanel.add(txtDoctorId);
@@ -81,8 +91,8 @@ public class DoctorForm extends JFrame {
         formPanel.add(new JLabel("Email"));
         formPanel.add(txtEmail);
 
-        formPanel.add(new JLabel("Department ID"));
-        formPanel.add(txtDepartmentId);
+        formPanel.add(new JLabel("Department"));
+        formPanel.add(cmbDepartment);
 
         JPanel buttonPanel = new JPanel();
 
@@ -91,14 +101,28 @@ public class DoctorForm extends JFrame {
         JButton btnDelete = new JButton("Delete");
         JButton btnSearch = new JButton("Search");
         JButton btnClear = new JButton("Clear");
+        
+        JPanel searchPanel = new JPanel();
+
+        searchPanel.add(new JLabel("Search Doctor ID"));
+        searchPanel.add(txtSearchDoctorId);
+        searchPanel.add(btnSearch);
 
         buttonPanel.add(btnAdd);
         buttonPanel.add(btnUpdate);
         buttonPanel.add(btnDelete);
-        buttonPanel.add(btnSearch);
         buttonPanel.add(btnClear);
 
-        model = new DefaultTableModel();
+        model = new DefaultTableModel() {
+
+            @Override
+            public boolean isCellEditable(
+                    int row,
+                    int column) {
+
+                return false;
+            }
+        };
 
         model.addColumn("Doctor ID");
         model.addColumn("First Name");
@@ -106,7 +130,7 @@ public class DoctorForm extends JFrame {
         model.addColumn("Specialization");
         model.addColumn("Phone");
         model.addColumn("Email");
-        model.addColumn("Department ID");
+        model.addColumn("Department");
 
         table = new JTable(model);
 
@@ -116,14 +140,23 @@ public class DoctorForm extends JFrame {
         JPanel centerPanel =
                 new JPanel(new BorderLayout());
 
-        centerPanel.add(formPanel,
-                BorderLayout.NORTH);
+        JPanel topPanel =
+                new JPanel(new BorderLayout());
 
-        centerPanel.add(buttonPanel,
+        topPanel.add(searchPanel,
+                BorderLayout.NORTH);
+        
+        topPanel.add(formPanel,
                 BorderLayout.CENTER);
 
-        centerPanel.add(scrollPane,
+        topPanel.add(buttonPanel,
                 BorderLayout.SOUTH);
+
+        centerPanel.add(topPanel,
+                BorderLayout.NORTH);
+
+        centerPanel.add(scrollPane,
+                BorderLayout.CENTER);
 
         mainPanel.add(centerPanel,
                 BorderLayout.CENTER);
@@ -150,9 +183,14 @@ public class DoctorForm extends JFrame {
             doctor.setEmail(
                     txtEmail.getText());
 
-            doctor.setDepartmentId(
+            String dept =
+                    cmbDepartment.getSelectedItem().toString();
+
+            int departmentId =
                     Integer.parseInt(
-                            txtDepartmentId.getText()));
+                            dept.split("-")[0].trim());
+
+            doctor.setDepartmentId(departmentId);
 
             if(DoctorDAO.addDoctor(doctor)) {
 
@@ -161,7 +199,7 @@ public class DoctorForm extends JFrame {
                         "Doctor Added Successfully");
 
                 loadDoctors();
-
+                clearFields();
             } else {
 
                 JOptionPane.showMessageDialog(
@@ -172,14 +210,24 @@ public class DoctorForm extends JFrame {
         });
 
         btnUpdate.addActionListener(e -> {
+        	
+        	if(txtDoctorId.getText().trim().isEmpty()){
+
+        	    JOptionPane.showMessageDialog(
+        	            this,
+        	            "Search or select a doctor first");
+
+        	    return;
+        	}
 
             Doctor doctor =
                     new Doctor();
-
+            
             doctor.setDoctorId(
                     Integer.parseInt(
                             txtDoctorId.getText()));
 
+           
             doctor.setFirstName(
                     txtFirstName.getText());
 
@@ -194,18 +242,27 @@ public class DoctorForm extends JFrame {
 
             doctor.setEmail(
                     txtEmail.getText());
+            
 
-            doctor.setDepartmentId(
+            String dept =
+                    cmbDepartment.getSelectedItem().toString();
+
+            int departmentId =
                     Integer.parseInt(
-                            txtDepartmentId.getText()));
+                            dept.split("-")[0].trim());
+
+            doctor.setDepartmentId(departmentId);
+            
 
             if(DoctorDAO.updateDoctor(doctor)) {
 
                 JOptionPane.showMessageDialog(
                         this,
                         "Doctor Updated Successfully");
+                
 
                 loadDoctors();
+                clearFields();
 
             } else {
 
@@ -217,9 +274,20 @@ public class DoctorForm extends JFrame {
         });
 
         btnDelete.addActionListener(e -> {
+        	
+        	if(txtDoctorId.getText().trim().isEmpty()){
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Search or select a doctor first");
+
+                return;
+            }
+            
 
             int id =
                     Integer.parseInt(
+                    		
                             txtDoctorId.getText());
 
             if(DoctorDAO.deleteDoctor(id)) {
@@ -229,25 +297,37 @@ public class DoctorForm extends JFrame {
                         "Doctor Deleted");
 
                 loadDoctors();
-
-            } else {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Delete Failed");
-            }
+                clearFields();
+            } 
 
         });
+        
+        
+        
         btnSearch.addActionListener(e -> {
 
-            int id =
-                    Integer.parseInt(
-                            txtDoctorId.getText());
+        	if(txtSearchDoctorId.getText().trim().isEmpty()){
+
+        	    JOptionPane.showMessageDialog(
+        	            this,
+        	            "Enter Doctor ID");
+
+        	    return;
+        	}
+        	int id =
+        	        Integer.parseInt(
+        	                txtSearchDoctorId.getText());
 
             Doctor doctor =
                     DoctorDAO.searchDoctor(id);
 
             if(doctor != null) {
+            	
+            	 txtDoctorId.setText(
+                         String.valueOf(
+                                 doctor.getDoctorId()));
+
+                 txtDoctorId.setEditable(false);
 
                 txtFirstName.setText(
                         doctor.getFirstName());
@@ -264,9 +344,18 @@ public class DoctorForm extends JFrame {
                 txtEmail.setText(
                         doctor.getEmail());
 
-                txtDepartmentId.setText(
-                        String.valueOf(
-                                doctor.getDepartmentId()));
+                for(int i=0; i<cmbDepartment.getItemCount(); i++){
+
+                    String item =
+                            cmbDepartment.getItemAt(i);
+
+                    if(item.startsWith(
+                            doctor.getDepartmentId() + " ")){
+
+                        cmbDepartment.setSelectedIndex(i);
+                        break;
+                    }
+                }
 
             } else {
 
@@ -274,20 +363,60 @@ public class DoctorForm extends JFrame {
                         this,
                         "Doctor Not Found");
             }
+            
+           
 
         });
 
-        btnClear.addActionListener(e -> {
-
-            txtDoctorId.setText("");
-            txtFirstName.setText("");
-            txtLastName.setText("");
-            txtSpecialization.setText("");
-            txtPhone.setText("");
-            txtEmail.setText("");
-            txtDepartmentId.setText("");
-        });
+        btnClear.addActionListener(e -> clearFields());
         
+       
+        
+        table.getSelectionModel()
+        .addListSelectionListener(e -> {
+
+       if(!e.getValueIsAdjusting()
+               && table.getSelectedRow() != -1){
+
+           int row = table.getSelectedRow();
+
+           txtDoctorId.setText(
+                   model.getValueAt(row,0).toString());
+           txtDoctorId.setEditable(false);
+
+           txtFirstName.setText(
+                   model.getValueAt(row,1).toString());
+
+           txtLastName.setText(
+                   model.getValueAt(row,2).toString());
+
+           txtSpecialization.setText(
+                   model.getValueAt(row,3).toString());
+
+           txtPhone.setText(
+                   model.getValueAt(row,4).toString());
+
+           txtEmail.setText(
+                   model.getValueAt(row,5).toString());
+
+           String departmentName =
+        	        model.getValueAt(row,6).toString();
+
+        	for(int i=0; i<cmbDepartment.getItemCount(); i++) {
+
+        	    String item =
+        	            cmbDepartment.getItemAt(i);
+
+        	    if(item.contains(departmentName)) {
+
+        	        cmbDepartment.setSelectedIndex(i);
+        	        break;
+        	    }
+        	}
+
+        	
+       }
+   });
         loadDoctors();
         setVisible(true);
     }
@@ -308,9 +437,49 @@ public class DoctorForm extends JFrame {
                     doctor.getSpecialization(),
                     doctor.getPhone(),
                     doctor.getEmail(),
-                    doctor.getDepartmentId()
+                    getDepartmentName(doctor.getDepartmentId())
 
             });
+        }
+    }
+    private void clearFields() {
+
+        txtDoctorId.setText("");
+        txtFirstName.setText("");
+        txtLastName.setText("");
+        txtSpecialization.setText("");
+        txtPhone.setText("");
+        txtEmail.setText("");
+
+        cmbDepartment.setSelectedIndex(0);
+
+        txtDoctorId.setEditable(false);
+        
+        txtSearchDoctorId.setText("");
+        table.clearSelection();
+    }
+    
+    private String getDepartmentName(int deptId) {
+
+        switch(deptId) {
+
+            case 1:
+                return "Cardiology";
+
+            case 2:
+                return "Neurology";
+
+            case 3:
+                return "Orthopedics";
+
+            case 4:
+                return "Pediatrics";
+
+            case 5:
+                return "General Medicine";
+
+            default:
+                return "Unknown";
         }
     }
     

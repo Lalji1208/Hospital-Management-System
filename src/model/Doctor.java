@@ -10,6 +10,7 @@ public class Doctor {
     private String email;
     private int departmentId;
 
+    
     public Doctor() {}
 
     public Doctor(int doctorId,
