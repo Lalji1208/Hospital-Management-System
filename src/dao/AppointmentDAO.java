@@ -188,7 +188,8 @@ public class AppointmentDAO {
                 "a.Status " +
                 "FROM Appointments a " +
                 "JOIN Patients p ON a.PatientID = p.PatientID " +
-                "JOIN Doctors d ON a.DoctorID = d.DoctorID";
+                "JOIN Doctors d ON a.DoctorID = d.DoctorID " +
+                "ORDER BY a.AppointmentID DESC";
         try {
 
             Statement st =

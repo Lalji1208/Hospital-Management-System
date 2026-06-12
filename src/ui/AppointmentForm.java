@@ -325,24 +325,34 @@ public class AppointmentForm extends JFrame {
                                         .ofPattern(
                                         "yyyy-MM-dd HH:mm:ss"))
                 );
-                if(appointmentDateTimePicker
-                        .getDateTimeStrict()
-                        .isBefore(
-                                java.time.LocalDateTime.now())) {
+                
+                
+                LocalDateTime selectedDateTime =
+                        appointmentDateTimePicker
+                                .getDateTimeStrict();
+
+                LocalDateTime currentDateTime =
+                        LocalDateTime.now()
+                                .plusMinutes(1);
+                
+                if(selectedDateTime.isBefore(currentDateTime)) {
 
                     JOptionPane.showMessageDialog(
                             this,
                             "Appointment date cannot be in the past");
-
+                    
+                 
                     return;
                 }
+                
+               
+                
+                
                 boolean success =
                         appointmentDAO
                         .addAppointment(appointment);
 
                 if(success) {
-                	
-                	
 
                     JOptionPane.showMessageDialog(
                             this,
