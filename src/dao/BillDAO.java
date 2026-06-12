@@ -20,37 +20,109 @@ public class BillDAO {
 
     public boolean addBill(Bill bill) {
 
-    String sql =
-            "INSERT INTO bills " +
-            "(AppointmentID, Amount, PaymentStatus, BillDate) " +
-            "VALUES (?, ?, ?, ?)";
+        String billSql =
+                "INSERT INTO Bills " +
+                "(AppointmentID, Amount, PaymentStatus, BillDate) " +
+                "VALUES (?, ?, ?, ?)";
 
-    try {
+        String appointmentSql =
+                "UPDATE Appointments " +
+                "SET Status='Completed' " +
+                "WHERE AppointmentID=?";
 
-        PreparedStatement pst =
-                conn.prepareStatement(sql);
+        try {
 
-        pst.setInt(1,
-                bill.getAppointmentId());
+            conn.setAutoCommit(false);
 
-        pst.setDouble(2,
-                bill.getAmount());
+            System.out.println(
+                    "===== TRANSACTION STARTED =====");
 
-        pst.setString(3,
-                bill.getPaymentStatus());
+            // INSERT BILL
 
-        pst.setString(4,
-                bill.getBillDate());
+            PreparedStatement billPst =
+                    conn.prepareStatement(billSql);
 
-        return pst.executeUpdate() > 0;
+            billPst.setInt(
+                    1,
+                    bill.getAppointmentId());
 
-    } catch (SQLException e) {
+            billPst.setDouble(
+                    2,
+                    bill.getAmount());
 
-        e.printStackTrace();
+            billPst.setString(
+                    3,
+                    bill.getPaymentStatus());
+
+            billPst.setString(
+                    4,
+                    bill.getBillDate());
+
+            int billInserted =
+                    billPst.executeUpdate();
+
+            System.out.println(
+                    "Bill Inserted Successfully");
+
+            // UPDATE APPOINTMENT STATUS
+
+            PreparedStatement appointmentPst =
+                    conn.prepareStatement(
+                            appointmentSql);
+
+            appointmentPst.setInt(
+                    1,
+                    bill.getAppointmentId());
+
+            int appointmentUpdated =
+                    appointmentPst.executeUpdate();
+
+            System.out.println(
+                    "Appointment Status Updated");
+
+            // COMMIT
+
+            if(billInserted > 0 &&
+                    appointmentUpdated > 0) {
+
+                conn.commit();
+
+                System.out.println(
+                        "===== TRANSACTION COMMITTED =====");
+
+                conn.setAutoCommit(true);
+
+                return true;
+            }
+
+            conn.rollback();
+            conn.setAutoCommit(true);
+
+            System.out.println(
+                    "===== TRANSACTION ROLLED BACK =====");
+
+        } catch (SQLException e) {
+
+            try {
+
+                conn.rollback();
+                conn.setAutoCommit(true);
+
+                System.out.println(
+                        "===== TRANSACTION ROLLED BACK =====");
+
+            } catch (SQLException ex) {
+
+                ex.printStackTrace();
+            }
+
+            System.out.println(
+                    "Database Error: "
+                    + e.getMessage());
+        }
+
+        return false;
     }
-
-    return false;
-}
 
     // UPDATE PAYMENT STATUS
 
@@ -71,8 +143,22 @@ public class BillDAO {
             pst.setString(1, status);
 
             pst.setInt(2, billId);
+            
+            boolean updated =
+                    pst.executeUpdate() > 0;
 
-            return pst.executeUpdate() > 0;
+            if(updated){
+
+                System.out.println(
+                        "Bill "
+                        + billId
+                        + " marked as "
+                        + status);
+            }
+
+            return updated;
+            
+            //return pst.executeUpdate() > 0;
 
         } catch (SQLException e) {
 
@@ -138,7 +224,9 @@ public class BillDAO {
                 new ArrayList<>();
 
         String sql =
-                "SELECT * FROM bills";
+                "SELECT *\r\n"
+                + "FROM bills\r\n"
+                + "ORDER BY BillID DESC";
 
         try {
 
@@ -178,4 +266,32 @@ public class BillDAO {
 
         return list;
     }
+    public boolean billExists(
+            int appointmentId){
+
+        String sql =
+                "SELECT * FROM Bills " +
+                "WHERE AppointmentID=?";
+
+        try{
+
+            PreparedStatement pst =
+                    conn.prepareStatement(sql);
+
+            pst.setInt(1, appointmentId);
+
+            ResultSet rs =
+                    pst.executeQuery();
+
+            return rs.next();
+
+        }catch(SQLException e){
+
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+    
+    
 }
