@@ -6,6 +6,8 @@ import model.Doctor;
 import java.sql.*;
 import java.util.ArrayList;
 
+import javax.swing.JOptionPane;
+
 public class DoctorDAO {
 
     private Connection conn;
@@ -14,6 +16,7 @@ public class DoctorDAO {
         conn = DatabaseConnection.getConnection();
     }
 
+    
     public boolean addDoctor(Doctor doctor) {
 
         String sql =
@@ -148,13 +151,30 @@ public class DoctorDAO {
 
             return pst.executeUpdate() > 0;
 
-        } catch (SQLException e) {
+        } catch(SQLException e) {
 
-            e.printStackTrace();
+            if(e.getMessage().contains(
+                    "foreign key constraint")) {
+
+                JOptionPane.showMessageDialog(
+                        null,
+                        "Cannot delete doctor because appointments exist for this doctor.",
+                        "Delete Failed",
+                        JOptionPane.ERROR_MESSAGE);
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                        null,
+                        e.getMessage(),
+                        "Database Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         }
 
         return false;
     }
+    
     public Doctor searchDoctor(int id) {
 
         String sql =
