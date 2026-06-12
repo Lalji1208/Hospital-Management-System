@@ -503,9 +503,7 @@ public class AppointmentForm extends JFrame {
 
                 } else {
 
-                    JOptionPane.showMessageDialog(
-                            this,
-                            "Cancel Failed");
+                    return;
                 }
 
             } catch(Exception ex) {

@@ -25,10 +25,7 @@ public class BillDAO {
                 "(AppointmentID, Amount, PaymentStatus, BillDate) " +
                 "VALUES (?, ?, ?, ?)";
 
-        String appointmentSql =
-                "UPDATE Appointments " +
-                "SET Status='Completed' " +
-                "WHERE AppointmentID=?";
+
 
         try {
 
@@ -66,24 +63,7 @@ public class BillDAO {
 
             // UPDATE APPOINTMENT STATUS
 
-            PreparedStatement appointmentPst =
-                    conn.prepareStatement(
-                            appointmentSql);
-
-            appointmentPst.setInt(
-                    1,
-                    bill.getAppointmentId());
-
-            int appointmentUpdated =
-                    appointmentPst.executeUpdate();
-
-            System.out.println(
-                    "Appointment Status Updated");
-
-            // COMMIT
-
-            if(billInserted > 0 &&
-                    appointmentUpdated > 0) {
+            if(billInserted > 0) {
 
                 conn.commit();
 
@@ -154,6 +134,28 @@ public class BillDAO {
                         + billId
                         + " marked as "
                         + status);
+
+                String checkSql =
+                        "SELECT a.Status " +
+                        "FROM Appointments a " +
+                        "JOIN Bills b " +
+                        "ON a.AppointmentID = b.AppointmentID " +
+                        "WHERE b.BillID=?";
+
+                PreparedStatement checkPst =
+                        conn.prepareStatement(checkSql);
+
+                checkPst.setInt(1, billId);
+
+                ResultSet rs =
+                        checkPst.executeQuery();
+
+                if(rs.next()){
+
+                    System.out.println(
+                            "Appointment Status After Trigger = "
+                            + rs.getString("Status"));
+                }
             }
 
             return updated;

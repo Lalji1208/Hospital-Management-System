@@ -6,6 +6,8 @@ import model.Appointment;
 import java.sql.*;
 import java.util.ArrayList;
 
+import javax.swing.JOptionPane;
+
 public class AppointmentDAO {
 
     private Connection conn;
@@ -127,7 +129,11 @@ public class AppointmentDAO {
 
         } catch (SQLException e) {
 
-            e.printStackTrace();
+            JOptionPane.showMessageDialog(
+                    null,
+                    e.getMessage(),
+                    "Database Error",
+                    JOptionPane.ERROR_MESSAGE);
         }
 
         return false;
@@ -240,6 +246,13 @@ public class AppointmentDAO {
             }
 
         } catch (SQLException e) {
+        	
+        	 JOptionPane.showMessageDialog(
+        	            null,
+        	            e.getMessage(),
+        	            "Database Error",
+        	            JOptionPane.ERROR_MESSAGE);
+
 
             e.printStackTrace();
         }
@@ -247,42 +260,5 @@ public class AppointmentDAO {
         return list;
     }
     
-    public ArrayList<String> getScheduledAppointments(){
-
-        ArrayList<String> list =
-                new ArrayList<>();
-
-        String sql =
-                "SELECT " +
-                "a.AppointmentID, " +
-                "CONCAT(p.FirstName,' ',p.LastName) AS PatientName " +
-                "FROM Appointments a " +
-                "JOIN Patients p " +
-                "ON a.PatientID = p.PatientID " +
-                "WHERE a.Status='Scheduled' " +
-                "ORDER BY a.AppointmentID DESC";
-
-        try{
-
-            Statement st =
-                    conn.createStatement();
-
-            ResultSet rs =
-                    st.executeQuery(sql);
-
-            while(rs.next()){
-
-                list.add(
-                        rs.getInt("AppointmentID")
-                        + " - "
-                        + rs.getString("PatientName"));
-            }
-
-        }catch(Exception e){
-
-            e.printStackTrace();
-        }
-
-        return list;
-    }
+    
 }
