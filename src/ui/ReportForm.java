@@ -43,6 +43,7 @@ public class ReportForm extends JFrame {
         title.setPreferredSize(
                 new Dimension(1000,60));
 
+        
         mainPanel.add(title,
                 BorderLayout.NORTH);
 
@@ -221,13 +222,22 @@ public class ReportForm extends JFrame {
                 model.setColumnCount(0);
 
                 model.addColumn("Appointment ID");
-                model.addColumn("Patient ID");
-                model.addColumn("Doctor ID");
+                model.addColumn("Patient");
+                model.addColumn("Doctor");
                 model.addColumn("Date");
                 model.addColumn("Status");
 
                 String sql =
-                        "SELECT * FROM appointments";
+                        "SELECT a.AppointmentID, " +
+                        "CONCAT(p.FirstName,' ',p.LastName) AS PatientName, " +
+                        "CONCAT(d.FirstName,' ',d.LastName) AS DoctorName, " +
+                        "a.AppointmentDate, " +
+                        "a.Status " +
+                        "FROM appointments a " +
+                        "JOIN patients p " +
+                        "ON a.PatientID = p.PatientID " +
+                        "JOIN doctors d " +
+                        "ON a.DoctorID = d.DoctorID";
 
                 Statement st =
                         conn.createStatement();
@@ -239,11 +249,11 @@ public class ReportForm extends JFrame {
 
                     model.addRow(new Object[] {
 
-                            rs.getInt("AppointmentID"),
-                            rs.getInt("PatientID"),
-                            rs.getInt("DoctorID"),
-                            rs.getString("AppointmentDate"),
-                            rs.getString("Status")
+                    		rs.getInt("AppointmentID"),
+                    	    rs.getString("PatientName"),
+                    	    rs.getString("DoctorName"),
+                    	    rs.getString("AppointmentDate"),
+                    	    rs.getString("Status")
 
                     });
                 }

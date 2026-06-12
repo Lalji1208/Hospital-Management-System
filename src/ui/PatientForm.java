@@ -24,6 +24,7 @@ public class PatientForm extends JFrame {
     private DefaultTableModel model;
     private PatientDAO patientDAO =
             new PatientDAO();
+    
 
     public PatientForm() {
 
@@ -54,6 +55,7 @@ public class PatientForm extends JFrame {
         formPanel.setBackground(bgColor);
 
         txtPatientId = new JTextField();
+        txtPatientId.setEditable(true);
         txtFirstName = new JTextField();
         txtLastName = new JTextField();
         txtGender = new JTextField();
@@ -109,8 +111,16 @@ public class PatientForm extends JFrame {
         }
 
         // ===== TABLE =====
-        model = new DefaultTableModel();
+        model = new DefaultTableModel(){
 
+            @Override
+            public boolean isCellEditable(
+                    int row,
+                    int column){
+
+                return false;
+            }
+        };
         model.addColumn("Patient ID");
         model.addColumn("First Name");
         model.addColumn("Last Name");
@@ -128,9 +138,14 @@ public class PatientForm extends JFrame {
 
         // ===== CENTER =====
         JPanel centerPanel = new JPanel(new BorderLayout());
-        centerPanel.add(formPanel, BorderLayout.NORTH);
-        centerPanel.add(buttonPanel, BorderLayout.CENTER);
-        centerPanel.add(scrollPane, BorderLayout.SOUTH);
+
+        JPanel topPanel = new JPanel(new BorderLayout());
+
+        topPanel.add(formPanel, BorderLayout.CENTER);
+        topPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+        centerPanel.add(topPanel, BorderLayout.NORTH);
+        centerPanel.add(scrollPane, BorderLayout.CENTER);
 
         mainPanel.add(centerPanel, BorderLayout.CENTER);
 
@@ -181,6 +196,15 @@ public class PatientForm extends JFrame {
         });
         
         btnUpdate.addActionListener(e -> {
+        	
+        	if(txtPatientId.getText().trim().isEmpty()){
+
+        	    JOptionPane.showMessageDialog(
+        	            this,
+        	            "Enter Patient ID and search first");
+
+        	    return;
+        	}
 
             Patient patient =
                     new Patient();
@@ -217,6 +241,7 @@ public class PatientForm extends JFrame {
                         "Patient Updated Successfully");
 
                 loadPatients();
+                
 
             } else {
 
@@ -228,9 +253,18 @@ public class PatientForm extends JFrame {
 
         btnDelete.addActionListener(e -> {
 
-            int id =
-                    Integer.parseInt(
-                            txtPatientId.getText());
+        	  if(txtPatientId.getText().trim().isEmpty()) {
+
+        	        JOptionPane.showMessageDialog(
+        	                this,
+        	                "Enter Patient ID and search first");
+
+        	        return;
+        	    }
+
+        	    int id =
+        	            Integer.parseInt(
+        	                    txtPatientId.getText());
 
             if(patientDAO.deletePatient(id)) {
 
@@ -241,12 +275,7 @@ public class PatientForm extends JFrame {
                 loadPatients();
                 clearFields();
 
-            } else {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Delete Failed");
-            }
+            } 
         });
 
         btnSearch.addActionListener(e -> {
@@ -256,9 +285,14 @@ public class PatientForm extends JFrame {
                             txtPatientId.getText());
 
             Patient patient =
-                    patientDAO.searchPatient(id);
+                    patientDAO.searchPatientProcedure(id);
 
+            
             if(patient != null) {
+            	
+            	 txtPatientId.setText(
+            	            String.valueOf(
+            	                    patient.getPatientId()));
 
                 txtFirstName.setText(
                         patient.getFirstName());
@@ -292,6 +326,41 @@ public class PatientForm extends JFrame {
         btnClear.addActionListener(e -> clearFields());
         
         loadPatients();
+        
+        table.getSelectionModel()
+        .addListSelectionListener(e -> {
+
+       if(!e.getValueIsAdjusting()
+               && table.getSelectedRow() != -1){
+
+           int row = table.getSelectedRow();
+
+           txtPatientId.setText(
+                   model.getValueAt(row,0).toString());
+
+           txtFirstName.setText(
+                   model.getValueAt(row,1).toString());
+
+           txtLastName.setText(
+                   model.getValueAt(row,2).toString());
+
+           txtGender.setText(
+                   model.getValueAt(row,3).toString());
+
+           txtDOB.setText(
+                   model.getValueAt(row,4).toString());
+
+           txtPhone.setText(
+                   model.getValueAt(row,5).toString());
+
+           txtEmail.setText(
+                   model.getValueAt(row,6).toString());
+
+           txtAddress.setText(
+                   model.getValueAt(row,7).toString());
+       }
+   });
+       
         setVisible(true);
     }
     private void loadPatients() {

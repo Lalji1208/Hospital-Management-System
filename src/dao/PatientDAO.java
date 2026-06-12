@@ -10,6 +10,7 @@ public class PatientDAO {
 
     private Connection conn;
 
+    
     public PatientDAO() {
         conn = DatabaseConnection.getConnection();
     }
@@ -58,7 +59,24 @@ public class PatientDAO {
             return pst.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            e.printStackTrace();
+
+            if(e.getMessage().contains(
+                    "foreign key constraint")){
+
+                javax.swing.JOptionPane.showMessageDialog(
+                        null,
+                        "Cannot delete patient because appointments exist for this patient.",
+                        "Delete Failed",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+
+            }else{
+
+                javax.swing.JOptionPane.showMessageDialog(
+                        null,
+                        e.getMessage(),
+                        "Database Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
         }
 
         return false;
@@ -148,6 +166,63 @@ public class PatientDAO {
 
         return null;
     }
+    
+    public Patient searchPatientProcedure(
+            int patientId) {
+
+        try {
+
+            CallableStatement cst =
+                    conn.prepareCall(
+                            "{CALL SearchPatientById(?)}");
+
+            cst.setInt(1, patientId);
+
+            ResultSet rs =
+                    cst.executeQuery();
+
+            if(rs.next()) {
+
+                Patient patient =
+                        new Patient();
+
+                patient.setPatientId(
+                        rs.getInt("PatientID"));
+
+                patient.setFirstName(
+                        rs.getString("FirstName"));
+
+                patient.setLastName(
+                        rs.getString("LastName"));
+
+                patient.setGender(
+                        rs.getString("Gender"));
+
+                patient.setDateOfBirth(
+                        rs.getString("DateOfBirth"));
+
+                patient.setPhone(
+                        rs.getString("Phone"));
+
+                patient.setEmail(
+                        rs.getString("Email"));
+
+                patient.setAddress(
+                        rs.getString("Address"));
+
+                System.out.println(
+                        "Stored Procedure Executed: SearchPatientById");
+
+                return patient;
+            }
+
+        } catch(Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return null;
+    }
 
     public ArrayList<Patient> getAllPatients() {
 
@@ -200,4 +275,7 @@ public class PatientDAO {
 
         return list;
     }
+    
+    
+  
 }
