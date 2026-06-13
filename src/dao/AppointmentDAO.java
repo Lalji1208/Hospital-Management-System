@@ -11,10 +11,12 @@ import javax.swing.JOptionPane;
 public class AppointmentDAO {
 
     private Connection conn;
+    
 
     public AppointmentDAO() {
 
         conn = DatabaseConnection.getConnection();
+       
 
         
     }
@@ -254,6 +256,45 @@ public class AppointmentDAO {
         	            "Database Error",
         	            JOptionPane.ERROR_MESSAGE);
 
+
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+    
+    public ArrayList<String> getScheduledAppointments() {
+
+        ArrayList<String> list =
+                new ArrayList<>();
+
+        String sql =
+        	    "SELECT a.AppointmentID, " +
+        	    "CONCAT(p.FirstName,' ',p.LastName) AS PatientName " +
+        	    "FROM appointments a " +
+        	    "JOIN patients p ON a.PatientID = p.PatientID " +
+        	    "LEFT JOIN bills b ON a.AppointmentID = b.AppointmentID " +
+        	    "WHERE a.Status='Scheduled' " +
+        	    "AND b.AppointmentID IS NULL " +
+        	    "ORDER BY a.AppointmentID";
+
+        try {
+
+            Statement st =
+                    conn.createStatement();
+
+            ResultSet rs =
+                    st.executeQuery(sql);
+
+            while(rs.next()) {
+
+            	list.add(
+            	        rs.getInt("AppointmentID")
+            	        + " - "
+            	        + rs.getString("PatientName"));
+            }
+
+        } catch(SQLException e) {
 
             e.printStackTrace();
         }

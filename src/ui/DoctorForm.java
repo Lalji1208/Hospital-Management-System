@@ -18,6 +18,7 @@ public class DoctorForm extends JFrame {
     private JTextField txtEmail;
     private JComboBox<String> cmbDepartment;
     private JTextField txtSearchDoctorId;
+    
 
     
     private JTable table;

@@ -19,13 +19,13 @@ public class PatientForm extends JFrame {
     private JTextField txtPhone;
     private JTextField txtEmail;
     private JTextField txtAddress;
+    private JTextField txtSearchPatientId;
 
     private JTable table;
     private DefaultTableModel model;
     private PatientDAO patientDAO =
             new PatientDAO();
     
-
     public PatientForm() {
 
         setTitle("Patient Management");
@@ -55,8 +55,9 @@ public class PatientForm extends JFrame {
         formPanel.setBackground(bgColor);
 
         txtPatientId = new JTextField();
-        txtPatientId.setEditable(true);
+        txtPatientId.setEditable(false);
         txtFirstName = new JTextField();
+        txtSearchPatientId = new JTextField(10);
         txtLastName = new JTextField();
         txtGender = new JTextField();
         txtDOB = new JTextField();
@@ -97,10 +98,22 @@ public class PatientForm extends JFrame {
         JButton btnDelete = new JButton("Delete");
         JButton btnSearch = new JButton("Search");
         JButton btnClear = new JButton("Clear");
+        
+        JPanel searchPanel = new JPanel();
+
+        searchPanel.add(
+                new JLabel("Search Patient ID"));
+
+        searchPanel.add(
+                txtSearchPatientId);
+
+        searchPanel.add(
+                btnSearch);
 
         JButton[] buttons = {
-                btnAdd, btnUpdate,
-                btnDelete, btnSearch,
+                btnAdd,
+                btnUpdate,
+                btnDelete,
                 btnClear
         };
 
@@ -140,9 +153,22 @@ public class PatientForm extends JFrame {
         JPanel centerPanel = new JPanel(new BorderLayout());
 
         JPanel topPanel = new JPanel(new BorderLayout());
+        
+        
 
         topPanel.add(formPanel, BorderLayout.CENTER);
-        topPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+        JPanel southPanel =
+                new JPanel(new BorderLayout());
+
+        southPanel.add(buttonPanel,
+                BorderLayout.NORTH);
+
+        southPanel.add(searchPanel,
+                BorderLayout.SOUTH);
+
+        topPanel.add(southPanel,
+                BorderLayout.SOUTH);
 
         centerPanel.add(topPanel, BorderLayout.NORTH);
         centerPanel.add(scrollPane, BorderLayout.CENTER);
@@ -201,7 +227,7 @@ public class PatientForm extends JFrame {
 
         	    JOptionPane.showMessageDialog(
         	            this,
-        	            "Enter Patient ID and search first");
+        	            "Search or select a patient first");
 
         	    return;
         	}
@@ -241,7 +267,7 @@ public class PatientForm extends JFrame {
                         "Patient Updated Successfully");
 
                 loadPatients();
-                
+                clearFields();
 
             } else {
 
@@ -250,6 +276,7 @@ public class PatientForm extends JFrame {
                         "Update Failed");
             }
         });
+        
 
         btnDelete.addActionListener(e -> {
 
@@ -257,7 +284,7 @@ public class PatientForm extends JFrame {
 
         	        JOptionPane.showMessageDialog(
         	                this,
-        	                "Enter Patient ID and search first");
+        	                "Search or select a patient first");
 
         	        return;
         	    }
@@ -280,9 +307,18 @@ public class PatientForm extends JFrame {
 
         btnSearch.addActionListener(e -> {
 
-            int id =
-                    Integer.parseInt(
-                            txtPatientId.getText());
+        	if(txtSearchPatientId.getText().trim().isEmpty()){
+
+        	    JOptionPane.showMessageDialog(
+        	            this,
+        	            "Enter Patient ID");
+
+        	    return;
+        	}
+
+        	int id =
+        	        Integer.parseInt(
+        	                txtSearchPatientId.getText());
 
             Patient patient =
                     patientDAO.searchPatientProcedure(id);
@@ -314,6 +350,21 @@ public class PatientForm extends JFrame {
 
                 txtAddress.setText(
                         patient.getAddress());
+                
+                for(int i = 0; i < table.getRowCount(); i++){
+
+                    if(Integer.parseInt(
+                            model.getValueAt(i,0).toString())
+                            == patient.getPatientId()){
+
+                        table.setRowSelectionInterval(i, i);
+
+                        table.scrollRectToVisible(
+                                table.getCellRect(i, 0, true));
+
+                        break;
+                    }
+                }
 
             } else {
 
@@ -396,6 +447,9 @@ public class PatientForm extends JFrame {
         txtPhone.setText("");
         txtEmail.setText("");
         txtAddress.setText("");
+        txtSearchPatientId.setText("");
+        table.clearSelection();
+        txtPatientId.setEditable(false);
     }
     
 }

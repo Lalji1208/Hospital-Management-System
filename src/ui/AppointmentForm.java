@@ -346,6 +346,7 @@ public class AppointmentForm extends JFrame {
                 }
                 
                 
+                
                 boolean success =
                         appointmentDAO
                         .addAppointment(appointment);
@@ -701,6 +702,7 @@ public class AppointmentForm extends JFrame {
         ArrayList<Patient> patients =
                 patientDAO.getAllPatients();
 
+        
         for(Patient p : patients) {
 
             cmbPatient.addItem(

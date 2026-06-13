@@ -13,6 +13,7 @@ public class DoctorDAO {
     private Connection conn;
 
     public DoctorDAO() {
+    	
         conn = DatabaseConnection.getConnection();
     }
 

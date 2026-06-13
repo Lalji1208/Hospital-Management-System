@@ -37,7 +37,9 @@ public class BillDAO {
             // INSERT BILL
 
             PreparedStatement billPst =
-                    conn.prepareStatement(billSql);
+                    conn.prepareStatement(
+                            billSql,
+                            Statement.RETURN_GENERATED_KEYS);
 
             billPst.setInt(
                     1,
@@ -58,8 +60,22 @@ public class BillDAO {
             int billInserted =
                     billPst.executeUpdate();
 
-            System.out.println(
-                    "Bill Inserted Successfully");
+            if(billInserted > 0){
+
+                ResultSet rs =
+                        billPst.getGeneratedKeys();
+
+                if(rs.next()){
+
+                    int billId =
+                            rs.getInt(1);
+
+                    System.out.println(
+                            "Bill ID "
+                            + billId
+                            + " inserted successfully");
+                }
+            }
 
             // UPDATE APPOINTMENT STATUS
 
@@ -135,6 +151,7 @@ public class BillDAO {
                         + " marked as "
                         + status);
 
+               
                 String checkSql =
                         "SELECT a.Status " +
                         "FROM Appointments a " +

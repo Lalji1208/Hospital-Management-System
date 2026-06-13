@@ -13,6 +13,7 @@ public class PatientDAO {
     
     public PatientDAO() {
         conn = DatabaseConnection.getConnection();
+        
     }
 
     public boolean addPatient(Patient patient) {
@@ -167,11 +168,13 @@ public class PatientDAO {
         return null;
     }
     
+    
     public Patient searchPatientProcedure(
             int patientId) {
 
         try {
 
+        
             CallableStatement cst =
                     conn.prepareCall(
                             "{CALL SearchPatientById(?)}");
@@ -180,6 +183,9 @@ public class PatientDAO {
 
             ResultSet rs =
                     cst.executeQuery();
+            
+            System.out.println(
+                    "Calling Stored Procedure: SearchPatientById");
 
             if(rs.next()) {
 
@@ -211,7 +217,9 @@ public class PatientDAO {
                         rs.getString("Address"));
 
                 System.out.println(
-                        "Stored Procedure Executed: SearchPatientById");
+                        "Patient ID "
+                        + patientId
+                        + " found using SearchPatientById procedure");
 
                 return patient;
             }
