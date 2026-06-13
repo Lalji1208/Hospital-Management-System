@@ -11,6 +11,7 @@ import javax.swing.JOptionPane;
 public class AppointmentDAO {
 
     private Connection conn;
+    
 
     public AppointmentDAO() {
 
@@ -268,9 +269,14 @@ public class AppointmentDAO {
                 new ArrayList<>();
 
         String sql =
-                "SELECT AppointmentID, PatientID " +
-                "FROM appointments " +
-                "WHERE Status='Scheduled'";
+        	    "SELECT a.AppointmentID, " +
+        	    "CONCAT(p.FirstName,' ',p.LastName) AS PatientName " +
+        	    "FROM appointments a " +
+        	    "JOIN patients p ON a.PatientID = p.PatientID " +
+        	    "LEFT JOIN bills b ON a.AppointmentID = b.AppointmentID " +
+        	    "WHERE a.Status='Scheduled' " +
+        	    "AND b.AppointmentID IS NULL " +
+        	    "ORDER BY a.AppointmentID";
 
         try {
 
@@ -282,10 +288,10 @@ public class AppointmentDAO {
 
             while(rs.next()) {
 
-                list.add(
-                        rs.getInt("AppointmentID")
-                        + " - Patient "
-                        + rs.getInt("PatientID"));
+            	list.add(
+            	        rs.getInt("AppointmentID")
+            	        + " - "
+            	        + rs.getString("PatientName"));
             }
 
         } catch(SQLException e) {

@@ -29,6 +29,7 @@ public class BillingForm extends JFrame {
     
     
     
+    
     public BillingForm() {
     	
     	appointmentDAO =
@@ -191,15 +192,16 @@ public class BillingForm extends JFrame {
                 Bill bill = new Bill();
 
                 String appointmentText =
-                        cmbAppointment
-                                .getSelectedItem()
-                                .toString();
+                        cmbAppointment.getSelectedItem().toString();
+
+                String firstPart =
+                        appointmentText.split("-")[0].trim();
 
                 int appointmentId =
                         Integer.parseInt(
-                                appointmentText
-                                        .split("-")[0]
-                                        .trim());
+                                firstPart.replace("Appointment", "")
+                                         .trim());
+                
 
                 bill.setAppointmentId(
                         appointmentId);
@@ -476,7 +478,7 @@ public class BillingForm extends JFrame {
         	            cmbAppointment.getItemAt(i);
 
         	    if(item.startsWith(
-        	            appointmentId + " ")){
+        	            appointmentId + " - ")){
 
         	        cmbAppointment
         	                .setSelectedIndex(i);

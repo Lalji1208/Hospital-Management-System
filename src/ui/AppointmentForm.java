@@ -701,6 +701,7 @@ public class AppointmentForm extends JFrame {
         ArrayList<Patient> patients =
                 patientDAO.getAllPatients();
 
+        
         for(Patient p : patients) {
 
             cmbPatient.addItem(
