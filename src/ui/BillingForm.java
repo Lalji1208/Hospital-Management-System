@@ -190,6 +190,15 @@ public class BillingForm extends JFrame {
             	}
 
                 Bill bill = new Bill();
+                
+                if(cmbAppointment.getSelectedItem() == null){
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "No appointment selected");
+
+                    return;
+                }
 
                 String appointmentText =
                         cmbAppointment.getSelectedItem().toString();
@@ -315,6 +324,7 @@ public class BillingForm extends JFrame {
                 cmbPaymentStatus.setEnabled(false);
 
                 cmbAppointment.setEnabled(true);
+                loadAppointments();
 
                 txtBillDate.setText(
                         java.time.LocalDate.now().toString());
@@ -357,7 +367,18 @@ public class BillingForm extends JFrame {
 
                     selectedBillId =
                             bill.getBillId();
+                    
+                    cmbAppointment.removeAllItems();
+
+                    cmbAppointment.addItem(
+                            "Appointment "
+                            + bill.getAppointmentId());
+
+                    cmbAppointment.setSelectedIndex(0);
+
                     cmbAppointment.setEnabled(false);
+                    
+                   
 
                     if(bill.getPaymentStatus().equals("Paid")){
 
@@ -435,8 +456,10 @@ public class BillingForm extends JFrame {
             selectedBillId = -1;
 
             btnUpdate.setEnabled(false);
+           
             
             cmbAppointment.setEnabled(true);
+            loadAppointments();
         });
         billDAO = new BillDAO();
         loadBills();
@@ -470,22 +493,36 @@ public class BillingForm extends JFrame {
         	                model.getValueAt(row,1)
         	                     .toString());
 
-        	for(int i=0;
-        	    i<cmbAppointment.getItemCount();
-        	    i++){
+           boolean found = false;
 
-        	    String item =
-        	            cmbAppointment.getItemAt(i);
+           for(int i=0;
+               i<cmbAppointment.getItemCount();
+               i++){
 
-        	    if(item.startsWith(
-        	            appointmentId + " - ")){
+               String item =
+                       cmbAppointment.getItemAt(i);
 
-        	        cmbAppointment
-        	                .setSelectedIndex(i);
+               if(item.startsWith(
+                       appointmentId + " - ")){
 
-        	        break;
-        	    }
-        	}
+                   cmbAppointment.setSelectedIndex(i);
+
+                   found = true;
+
+                   break;
+               }
+           }
+
+           if(!found){
+
+               cmbAppointment.removeAllItems();
+
+               cmbAppointment.addItem(
+                       "Appointment "
+                       + appointmentId);
+
+               cmbAppointment.setSelectedIndex(0);
+           }
 
            txtAmount.setText(
                    model.getValueAt(row,2)

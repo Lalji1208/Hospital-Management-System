@@ -16,7 +16,7 @@ public class AppointmentDAO {
     public AppointmentDAO() {
 
         conn = DatabaseConnection.getConnection();
-        
+       
 
         
     }
