@@ -28,6 +28,7 @@ public class BillingForm extends JFrame {
     private AppointmentDAO appointmentDAO;
     
     
+    
     public BillingForm() {
     	
     	appointmentDAO =
@@ -115,8 +116,7 @@ public class BillingForm extends JFrame {
         searchPanel.add(
                 btnSearch);
 
-        searchPanel.add(
-                btnSearch);
+
 
         JButton btnClear =
                 new JButton("Clear");
@@ -295,13 +295,27 @@ public class BillingForm extends JFrame {
                 JOptionPane.showMessageDialog(
                         this,
                         "Payment Status Updated");
+                
+                
 
                 loadBills();
                 table.clearSelection();
+                
 
                 selectedBillId = -1;
 
                 btnUpdate.setEnabled(false);
+                txtBillId.setText("");
+                txtSearchBillId.setText("");
+                txtAmount.setText("");
+
+                cmbPaymentStatus.setSelectedIndex(0);
+                cmbPaymentStatus.setEnabled(false);
+
+                cmbAppointment.setEnabled(true);
+
+                txtBillDate.setText(
+                        java.time.LocalDate.now().toString());
 
             }else{
 
@@ -341,8 +355,16 @@ public class BillingForm extends JFrame {
 
                     selectedBillId =
                             bill.getBillId();
+                    cmbAppointment.setEnabled(false);
 
-                    btnUpdate.setEnabled(true);
+                    if(bill.getPaymentStatus().equals("Paid")){
+
+                        btnUpdate.setEnabled(false);
+
+                    }else{
+
+                        btnUpdate.setEnabled(true);
+                    }
                     
                     for(int i = 0;
                     	    i < model.getRowCount();
@@ -391,16 +413,28 @@ public class BillingForm extends JFrame {
 
         btnClear.addActionListener(e -> {
 
-        	txtBillDate.setText(
-        	        java.time.LocalDate.now()
-        	                .toString());
+            txtBillId.setText("");
+            txtSearchBillId.setText("");
+
+            txtBillDate.setText(
+                    java.time.LocalDate.now()
+                            .toString());
+
             if(cmbAppointment.getItemCount() > 0)
                 cmbAppointment.setSelectedIndex(0);
+
             txtAmount.setText("");
 
             cmbPaymentStatus.setSelectedIndex(0);
             cmbPaymentStatus.setEnabled(false);
 
+            table.clearSelection();
+
+            selectedBillId = -1;
+
+            btnUpdate.setEnabled(false);
+            
+            cmbAppointment.setEnabled(true);
         });
         billDAO = new BillDAO();
         loadBills();
@@ -463,6 +497,8 @@ public class BillingForm extends JFrame {
            txtBillDate.setText(
                    model.getValueAt(row,4)
                         .toString());
+           
+           cmbAppointment.setEnabled(false);
 
            String paymentStatus =
         	        model.getValueAt(row,3)

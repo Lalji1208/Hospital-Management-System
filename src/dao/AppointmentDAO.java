@@ -15,6 +15,7 @@ public class AppointmentDAO {
     public AppointmentDAO() {
 
         conn = DatabaseConnection.getConnection();
+        
 
         
     }
@@ -254,6 +255,40 @@ public class AppointmentDAO {
         	            "Database Error",
         	            JOptionPane.ERROR_MESSAGE);
 
+
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+    
+    public ArrayList<String> getScheduledAppointments() {
+
+        ArrayList<String> list =
+                new ArrayList<>();
+
+        String sql =
+                "SELECT AppointmentID, PatientID " +
+                "FROM appointments " +
+                "WHERE Status='Scheduled'";
+
+        try {
+
+            Statement st =
+                    conn.createStatement();
+
+            ResultSet rs =
+                    st.executeQuery(sql);
+
+            while(rs.next()) {
+
+                list.add(
+                        rs.getInt("AppointmentID")
+                        + " - Patient "
+                        + rs.getInt("PatientID"));
+            }
+
+        } catch(SQLException e) {
 
             e.printStackTrace();
         }
