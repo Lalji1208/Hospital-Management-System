@@ -13,6 +13,7 @@ public class PatientDAO {
     
     public PatientDAO() {
         conn = DatabaseConnection.getConnection();
+        
     }
 
     public boolean addPatient(Patient patient) {
