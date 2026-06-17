@@ -52,7 +52,30 @@ public class DoctorDAO {
 
         } catch (SQLException e) {
 
-            e.printStackTrace();
+        	 if(e.getMessage().contains("doctors.Phone")) {
+
+        	        JOptionPane.showMessageDialog(
+        	                null,
+        	                "Phone number already exists.",
+        	                "Duplicate Phone",
+        	                JOptionPane.ERROR_MESSAGE);
+
+        	    } else if(e.getMessage().contains("doctors.Email")) {
+
+        	        JOptionPane.showMessageDialog(
+        	                null,
+        	                "Email already exists.",
+        	                "Duplicate Email",
+        	                JOptionPane.ERROR_MESSAGE);
+
+        	    } else {
+
+        	        JOptionPane.showMessageDialog(
+        	                null,
+        	                e.getMessage(),
+        	                "Database Error",
+        	                JOptionPane.ERROR_MESSAGE);
+        	    }
         }
 
         return false;
