@@ -255,9 +255,4 @@ Main.java
 ---
 
 ## Author
-
-Hetal Poriya
-
-Master's in Computer Science
-
-Hospital Management Database System Project
+Developed as Masters Project
